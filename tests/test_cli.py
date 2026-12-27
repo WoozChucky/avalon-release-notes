@@ -23,6 +23,23 @@ def test_check_pr_refuses_a_first_person_note(monkeypatch, capsys):
     assert "patch note" in capsys.readouterr().out.lower()
 
 
+@pytest.mark.parametrize("note", [
+    "Fixed nothing visible: world connections now verify the server's certificate authority.",
+    "No visible changes: faster builds.", "No player-facing changes.", "Nothing changes for players."])
+def test_check_pr_refuses_internal_work_said_in_other_words(monkeypatch, capsys, note):
+    monkeypatch.setenv("PR_BODY", f"Player note: {note}")
+    assert main(["check-pr", "--author", "WoozChucky"]) == 1
+    assert 'start it with "No gameplay changes:"' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("note", [
+    "No gameplay changes: nothing visible to players.", "Fixed chests that showed nothing when opened.",
+    "Fixed an issue where nothing visible told players that a cast had failed."])
+def test_check_pr_accepts_notes_that_only_look_like_it(monkeypatch, note):
+    monkeypatch.setenv("PR_BODY", f"Player note: {note}")
+    assert main(["check-pr", "--author", "WoozChucky"]) == 0
+
+
 def test_bots_need_no_note(monkeypatch):
     monkeypatch.setenv("PR_BODY", "")
     assert main(["check-pr", "--author", "renovate[bot]"]) == 0

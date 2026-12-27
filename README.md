@@ -7,7 +7,7 @@ The pull request conventions every Avalon repository follows, and the tool that 
 **Title:** Conventional Commits, `type(scope)!: summary (#123)`.
 - **type:** `feat fix docs chore refactor test ci perf build style revert`;
 - **scope:** optional; lowercase letters, digits and hyphens, with commas between several (`(api,world)`);
-- **`!`:** marks a breaking change;
+- **`!`:** marks a breaking change, for developers: players are not shown it;
 - **summary:** doesn't start with a space or end with a period;
 - **`(#123)`:** optional, the issues it closes.
 
@@ -23,7 +23,7 @@ Player note: <one sentence, written like a patch note>
   - "Fixed an issue where heals could raise health above the maximum."
   - "Added browser sign-in to the launcher."
   - "Increased the world server's connection limit."
-- For internal work, say so: "No gameplay changes: faster builds."
+- For internal work, start with exactly these words: "No gameplay changes: faster builds." The changelog then keeps the change out of what players read, whatever the title's type. The check refuses other wordings, such as "Fixed nothing visible".
 - The check refuses a note written in the first person.
 
 - It is shown on the public changelog.
@@ -96,11 +96,12 @@ GITHUB_TOKEN=… PYTHONPATH=src python -m avalon_release_notes build --repo Wooz
 | `perf` | `improved` | Improved |
 | `fix` | `fixed` | Fixed |
 | any other type | `internal` | collapsed under "internal changes" |
+| any type, when the note starts with "No gameplay changes" | `internal` | the same |
 | a bot's pull request | `dependencies` | collapsed, as a dependency update |
 | a title from before the convention | `changed` | Changed |
 
 - The item text is the player note. Without one (a bot, or a PR from before the rollout), the text is the title without its `type(scope):` prefix.
-- `render --entry entry.json` prints the plain text the game client's manifest carries as its notes.
+- `render --entry entry.json` prints the plain text the game client's manifest carries as its notes. Internal changes and dependency updates become one line there: "Behind-the-scenes improvements."
 
 ## Publishing (release jobs)
 

@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 from avalon_release_notes.gamelinks import plain, resolve
-from avalon_release_notes.notes import is_bot, player_note
+from avalon_release_notes.notes import internal, is_bot, player_note
 from avalon_release_notes.titles import Title, parse_title
 
 _KIND_BY_TYPE = {"feat": "new", "perf": "improved", "fix": "fixed"}
@@ -20,9 +20,11 @@ class PullRequest:
     url: str
 
 
-def kind_for(title: Title, bot: bool) -> str:
+def kind_for(title: Title, bot: bool, note: str | None) -> str:
     if bot:
         return "dependencies"
+    if note and internal(note):
+        return "internal"  # a feat or a fix can be internal work too: the note says whether players notice it
     if title.type is None:
         return "changed"  # a title from before the convention (backfill)
     return _KIND_BY_TYPE.get(title.type, "internal")
@@ -32,13 +34,15 @@ def make_item(pr: PullRequest, *, public: bool, lookup=None, warn=None) -> dict:
     title = parse_title(pr.title)
     bot = is_bot(pr.author)
     # pr-check requires the note before merge; a PR from before the rollout falls back to its title.
-    text = (None if bot else player_note(pr.body)) or title.summary
+    note = None if bot else player_note(pr.body)
+    text = note or title.summary
     if lookup is not None:
         text, warnings = resolve(text, lookup)
         for w in warnings:
             if warn:
                 warn(w)
-    item = {"kind": kind_for(title, bot), "text": text, "breaking": title.breaking}
+    # A breaking title (feat!) concerns developers; what it means for players is in the note.
+    item = {"kind": kind_for(title, bot, note), "text": text}
     if public:
         item["pr"] = pr.number
         item["prUrl"] = pr.url
@@ -65,10 +69,9 @@ def render_text(entry: dict) -> str:
     for kind, label in _SECTIONS:
         items = [i for i in entry["items"] if i["kind"] == kind]
         if items:
-            lines += [f"{label}:"] + [f"- {plain(i['text'])}{' (breaking)' if i['breaking'] else ''}" for i in items] + [""]
-    hidden = sum(1 for i in entry["items"] if i["kind"] in _HIDDEN)
-    if not lines:
+            lines += [f"{label}:"] + [f"- {plain(i['text'])}" for i in items] + [""]
+    if any(i["kind"] in _HIDDEN for i in entry["items"]):
+        lines.append("Behind-the-scenes improvements.")
+    elif not lines:
         lines.append("No player-facing changes.")
-    if hidden:
-        lines.append(f"Also: {hidden} internal change{'' if hidden == 1 else 's'}")
     return "\n".join(lines).strip()
