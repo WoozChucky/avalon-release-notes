@@ -8,7 +8,7 @@ from pathlib import Path
 from avalon_release_notes.entry import build_entry, render_text
 from avalon_release_notes.gamelinks import DEFAULT_API, api_lookup, links, malformed
 from avalon_release_notes.github import default_fetch, prs_in_range, resolve_sha
-from avalon_release_notes.notes import first_person, is_bot, player_note
+from avalon_release_notes.notes import first_person, internal_in_other_words, is_bot, player_note
 
 HINT = (
     "The pull request description needs a line `Player note: <one sentence>`, written like a patch note: "
@@ -26,6 +26,10 @@ def _check_pr(args) -> int:
     note = player_note(os.environ.get("PR_BODY"))
     if note and first_person(note):
         print(f"::error title=Player note::Write the player note as a patch note, not in the first person. {HINT}")
+        return 1
+    if note and internal_in_other_words(note):
+        print('::error title=Player note::A note for internal work has to say so in the words the changelog knows: '
+              'start it with "No gameplay changes:". Otherwise players are shown it as a change.')
         return 1
     if note:
         return _check_links(note)
