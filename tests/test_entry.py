@@ -7,8 +7,16 @@ def pr(n, title, body="Player note: Note %d.", author="WoozChucky", merged="2026
 
 def test_kinds_follow_the_title_type():
     kinds = [make_item(pr(n, t), public=False)["kind"] for n, t in [
-        (1, "feat: a"), (2, "perf(world): b"), (3, "fix: c"), (4, "ci: d"), (5, "Auth: old style")]]
-    assert kinds == ["new", "improved", "fixed", "internal", "changed"]
+        (1, "feat: a"), (2, "perf(world): b"), (3, "fix: c"), (5, "Auth: old style")]]
+    assert kinds == ["new", "improved", "fixed", "changed"]
+
+
+def test_another_type_is_shown_as_changed_only_when_its_note_says_something_to_players():
+    kinds = [make_item(pr(n, "refactor(world): x", body), public=False)["kind"] for n, body in [
+        (1, "Player note: Renamed the Healer class to Cleric."),
+        (2, "Player note: No gameplay changes: smaller functions."),
+        (3, "no note at all"), (4, "")]]
+    assert kinds == ["changed", "internal", "internal", "internal"]
 
 
 def test_bot_prs_are_dependencies_titled_by_their_summary():
@@ -52,13 +60,13 @@ def test_build_entry_orders_items_by_merge_time_and_hides_release_url_for_privat
 def test_render_text_groups_and_sums_up_internal_changes_in_one_line():
     e = build_entry(product="client", channel="ptr", version="v", build="b", commit="c", published_at="t",
                     release_url=None, public=False,
-                    prs=[pr(1, "feat: a"), pr(2, "fix(x)!: b"), pr(3, "ci: c"), pr(4, "chore(deps): d", body="", author="renovate[bot]")])
+                    prs=[pr(1, "feat: a"), pr(2, "fix(x)!: b"), pr(3, "ci: c", "Player note: No gameplay changes: c."), pr(4, "chore(deps): d", body="", author="renovate[bot]")])
     assert render_text(e) == "New:\n- Note 1.\n\nFixed:\n- Note 2.\n\nBehind-the-scenes improvements."
 
 
 def test_render_text_without_player_facing_changes():
     e = build_entry(product="server", channel=None, version="v", build=None, commit="c", published_at="t",
-                    release_url=None, public=True, prs=[pr(3, "ci: c")])
+                    release_url=None, public=True, prs=[pr(3, "ci: c", "Player note: No gameplay changes: c.")])
     assert render_text(e) == "Behind-the-scenes improvements."
     empty = dict(e, items=[])
     assert render_text(empty) == "No player-facing changes."
