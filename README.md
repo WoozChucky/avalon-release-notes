@@ -95,7 +95,8 @@ GITHUB_TOKEN=… PYTHONPATH=src python -m avalon_release_notes build --repo Wooz
 | `feat` | `new` | New |
 | `perf` | `improved` | Improved |
 | `fix` | `fixed` | Fixed |
-| any other type | `internal` | collapsed under "internal changes" |
+| any other type, with a player note | `changed` | Changed |
+| any other type, without one | `internal` | collapsed under "internal changes" |
 | any type, when the note starts with "No gameplay changes" | `internal` | the same |
 | a bot's pull request | `dependencies` | collapsed, as a dependency update |
 | a title from before the convention | `changed` | Changed |

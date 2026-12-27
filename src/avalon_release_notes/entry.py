@@ -27,7 +27,8 @@ def kind_for(title: Title, bot: bool, note: str | None) -> str:
         return "internal"  # a feat or a fix can be internal work too: the note says whether players notice it
     if title.type is None:
         return "changed"  # a title from before the convention (backfill)
-    return _KIND_BY_TYPE.get(title.type, "internal")
+    # A chore or a refactor whose note does say something to players is shown; without a note it is internal.
+    return _KIND_BY_TYPE.get(title.type, "changed" if note else "internal")
 
 
 def make_item(pr: PullRequest, *, public: bool, lookup=None, warn=None) -> dict:
