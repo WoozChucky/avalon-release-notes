@@ -28,8 +28,9 @@ def _check_pr(args) -> int:
         print(f"::error title=Player note::Write the player note as a patch note, not in the first person. {HINT}")
         return 1
     if note and internal_in_other_words(note):
-        print('::error title=Player note::A note for internal work has to say so in the words the changelog knows: '
-              'start it with "No gameplay changes:". Otherwise players are shown it as a change.')
+        print('::error title=Player note::A note for internal work needs exactly this form, colon included: '
+              '"No gameplay changes: faster builds." Any other wording would be shown to players as a change. '
+              'If players will notice something, start with what changed instead.')
         return 1
     if note:
         return _check_links(note)

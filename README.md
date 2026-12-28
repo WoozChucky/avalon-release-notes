@@ -23,7 +23,7 @@ Player note: <one sentence, written like a patch note>
   - "Fixed an issue where heals could raise health above the maximum."
   - "Added browser sign-in to the launcher."
   - "Increased the world server's connection limit."
-- For internal work, start with exactly these words: "No gameplay changes: faster builds." The changelog then keeps the change out of what players read, whatever the title's type. The check refuses other wordings, such as "Fixed nothing visible".
+- For internal work, use exactly this form, colon included: "No gameplay changes: faster builds." The changelog then keeps the change out of what players read, whatever the title's type. The check refuses other wordings, such as "No gameplay changes yet: ..." or "Fixed nothing visible".
 - The check refuses a note written in the first person.
 
 - It is shown on the public changelog.
@@ -97,7 +97,7 @@ GITHUB_TOKEN=… PYTHONPATH=src python -m avalon_release_notes build --repo Wooz
 | `fix` | `fixed` | Fixed |
 | any other type, with a player note | `changed` | Changed |
 | any other type, without one | `internal` | collapsed under "internal changes" |
-| any type, when the note starts with "No gameplay changes" | `internal` | the same |
+| any type, when the note has the form "No gameplay changes: ..." | `internal` | the same |
 | a bot's pull request | `dependencies` | collapsed, as a dependency update |
 | a title from before the convention | `changed` | Changed |
 
