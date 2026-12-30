@@ -29,11 +29,12 @@ def first_person(note: str) -> bool:
     return any(not _NUMERAL_BEFORE.search(text[:m.start()]) for m in _PRONOUN_I.finditer(text))
 
 
-# How a note says that players will notice nothing. The check refuses other wordings of it, because only this one
-# is recognised, and anything else is shown to players as a change.
-_NO_GAMEPLAY = re.compile(r"no gameplay changes\s*(?:[:.,;–—-]|$)", re.I)
+# How a note says that players will notice nothing: "No gameplay changes: ...", colon and all. The changelog hides
+# this form only, and the check refuses other wordings, "No gameplay changes yet: ..." too: guessing what one means
+# would either hide a change from players or show them internal work.
+_NO_GAMEPLAY = re.compile(r"no gameplay changes:\s*\S", re.I)
 _OTHER_WORDS = re.compile(
-    r"(?:\w+ )?nothing visible\b(?=\s*(?:[:.,;–—-]|$|to players|for players))|no (?:visible|player[- ]facing) changes?\b"
+    r"(?:\w+ )?nothing visible\b(?=\s*(?:[:.,;–—-]|$|to players|for players))|no (?:gameplay|visible|player[- ]facing) changes?\b"
     r"|nothing changes for players\b", re.I)
 
 

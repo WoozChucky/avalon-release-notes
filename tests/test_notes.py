@@ -51,6 +51,15 @@ def test_first_person_is_spotted():
         assert not first_person(note), note
 
 
+def test_a_note_that_begins_with_no_gameplay_changes_is_internal_or_refused():
+    from avalon_release_notes.notes import internal, internal_in_other_words
+    assert internal("No gameplay changes: faster builds.")
+    assert not internal_in_other_words("No gameplay changes: faster builds.")
+    for rest in (" yet: the farmland gets its wolves.", ".", "", ":", ": ", ", faster builds.", " to Fury were kept."):
+        note = f"No gameplay changes{rest}"
+        assert not internal(note) and internal_in_other_words(note), note
+
+
 def test_patch_note_words_that_look_like_first_person_are_fine():
     from avalon_release_notes.notes import first_person
     for note in ("Improved disk I/O during loading.", "Fixed Rank I of Frostbolt dealing no damage.",

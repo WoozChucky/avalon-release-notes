@@ -32,8 +32,8 @@ def test_the_note_is_the_text_and_a_breaking_title_leaves_no_mark():
 def test_a_note_without_gameplay_changes_is_internal_whatever_the_title_type():
     kinds = [make_item(pr(n, title, f"Player note: {note}"), public=False)["kind"] for n, title, note in [
         (1, "feat: a", "No gameplay changes: faster builds."),
-        (2, "perf: b", "no gameplay changes."),
-        (3, "Auth: old style", "No gameplay changes"),
+        (2, "perf: b", "no gameplay changes: fewer allocations."),
+        (3, "Auth: old style", "No gameplay changes: a new table."),
         # These do say what players notice.
         (4, "fix: c", "Fixed a failed teleport going unlogged; no gameplay changes otherwise."),
         (5, "feat: d", "No gameplay changes to Fury were kept: it is gone.")]]

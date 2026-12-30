@@ -25,11 +25,15 @@ def test_check_pr_refuses_a_first_person_note(monkeypatch, capsys):
 
 @pytest.mark.parametrize("note", [
     "Fixed nothing visible: world connections now verify the server's certificate authority.",
-    "No visible changes: faster builds.", "No player-facing changes.", "Nothing changes for players."])
+    "No visible changes: faster builds.", "No player-facing changes.", "Nothing changes for players.",
+    # Avalon.Server #1462: shown to players under "New".
+    "No gameplay changes yet: the farmland outside the town gets its boars and wolves before it opens.",
+    "No gameplay changes.", "No gameplay changes", "No gameplay changes:", "No gameplay changes, faster builds.",
+    "No gameplay changes - faster builds.", "No gameplay change: faster builds."])
 def test_check_pr_refuses_internal_work_said_in_other_words(monkeypatch, capsys, note):
     monkeypatch.setenv("PR_BODY", f"Player note: {note}")
     assert main(["check-pr", "--author", "WoozChucky"]) == 1
-    assert 'start it with "No gameplay changes:"' in capsys.readouterr().out
+    assert '"No gameplay changes: faster builds."' in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("note", [
