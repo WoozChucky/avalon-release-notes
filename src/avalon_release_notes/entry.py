@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 from avalon_release_notes.gamelinks import plain, resolve
-from avalon_release_notes.notes import internal, is_bot, player_note
+from avalon_release_notes.notes import highlighted, internal, is_bot, player_note
 from avalon_release_notes.titles import Title, parse_title
 
 _KIND_BY_TYPE = {"feat": "new", "perf": "improved", "fix": "fixed"}
@@ -36,6 +36,7 @@ def make_item(pr: PullRequest, *, public: bool, lookup=None, warn=None) -> dict:
     bot = is_bot(pr.author)
     # pr-check requires the note before merge; a PR from before the rollout falls back to its title.
     note = None if bot else player_note(pr.body)
+    highlight, note = highlighted(note) if note else (False, note)
     text = note or title.summary
     if lookup is not None:
         text, warnings = resolve(text, lookup)
@@ -44,6 +45,8 @@ def make_item(pr: PullRequest, *, public: bool, lookup=None, warn=None) -> dict:
                 warn(w)
     # A breaking title (feat!) concerns developers; what it means for players is in the note.
     item = {"kind": kind_for(title, bot, note), "text": text}
+    if highlight and item["kind"] not in _HIDDEN:
+        item["highlight"] = True
     if public:
         item["pr"] = pr.number
         item["prUrl"] = pr.url
