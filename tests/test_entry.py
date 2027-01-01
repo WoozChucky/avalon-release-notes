@@ -40,6 +40,17 @@ def test_a_note_without_gameplay_changes_is_internal_whatever_the_title_type():
     assert kinds == ["internal", "internal", "internal", "fixed", "new"]
 
 
+def test_a_highlight_is_marked_and_loses_the_word():
+    item = make_item(pr(1, "feat: a", "Player note: Highlight: Added [item:14]."), public=False,
+                     lookup=lambda kind, id, world: "Barkplate Helm")
+    assert item == {"kind": "new", "text": "Added [item:14|Barkplate Helm].", "highlight": True}
+
+
+def test_internal_work_is_never_a_highlight():
+    item = make_item(pr(1, "feat: a", "Player note: Highlight: No gameplay changes: faster builds."), public=False)
+    assert item == {"kind": "internal", "text": "No gameplay changes: faster builds."}
+
+
 def test_a_missing_note_falls_back_to_the_summary():
     assert make_item(pr(8, "fix(world): heals cap at max", body="no note"), public=False)["text"] == "heals cap at max"
 

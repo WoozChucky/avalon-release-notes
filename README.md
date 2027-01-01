@@ -25,6 +25,7 @@ Player note: <one sentence, written like a patch note>
   - "Increased the world server's connection limit."
 - For internal work, use exactly this form, colon included: "No gameplay changes: faster builds." The changelog then keeps the change out of what players read, whatever the title's type. The check refuses other wordings, such as "No gameplay changes yet: ..." or "Fixed nothing visible".
 - The check refuses a note written in the first person.
+- **The most important changes** get one word in front: `Player note: Highlight: Added waypoints.` It is taken off, and the change is marked with `"highlight": true` in the entry: the launcher shows those first. Use it for the one to three changes of a release a player should hear about first. The check refuses it on internal work.
 
 - It is shown on the public changelog.
 - HTML comments don't count, so the template's hint alone fails the check.

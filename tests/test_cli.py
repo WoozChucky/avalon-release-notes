@@ -44,6 +44,24 @@ def test_check_pr_accepts_notes_that_only_look_like_it(monkeypatch, note):
     assert main(["check-pr", "--author", "WoozChucky"]) == 0
 
 
+def test_check_pr_accepts_a_highlight(monkeypatch):
+    monkeypatch.setenv("PR_BODY", "Player note: Highlight: Added waypoints.")
+    assert main(["check-pr", "--author", "WoozChucky"]) == 0
+
+
+@pytest.mark.parametrize("note, why", [
+    ("Highlight: No gameplay changes: faster builds.", "internal work"),
+    ("Highlight: No visible changes: faster builds.", "internal work"),
+    ("Highlight: I added waypoints.", "first person"),
+    ("Highlight:", '"Highlight: Added waypoints."'),
+    ("Highlights: Added waypoints.", '"Highlight: Added waypoints."'),
+    ("Highlight - Added waypoints.", '"Highlight: Added waypoints."')])
+def test_check_pr_refuses_a_highlight_that_is_none(monkeypatch, capsys, note, why):
+    monkeypatch.setenv("PR_BODY", f"Player note: {note}")
+    assert main(["check-pr", "--author", "WoozChucky"]) == 1
+    assert why in capsys.readouterr().out
+
+
 def test_bots_need_no_note(monkeypatch):
     monkeypatch.setenv("PR_BODY", "")
     assert main(["check-pr", "--author", "renovate[bot]"]) == 0

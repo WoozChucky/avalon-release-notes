@@ -68,3 +68,10 @@ def test_patch_note_words_that_look_like_first_person_are_fine():
         assert not first_person(note), note
     assert first_person("I improved disk I/O.")
 
+
+def test_the_word_highlight_in_front_marks_a_note_and_is_taken_off():
+    from avalon_release_notes.notes import highlighted
+    assert highlighted("Highlight: Added waypoints.") == (True, "Added waypoints.")
+    assert highlighted("highlight:Added waypoints.") == (True, "Added waypoints.")
+    for note in ("Added waypoints.", "Highlight colors can be chosen.", "Added a list. Highlight: waypoints.", "Highlight:"):
+        assert highlighted(note) == (False, note), note

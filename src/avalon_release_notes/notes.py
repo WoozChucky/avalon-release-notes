@@ -46,5 +46,20 @@ def internal_in_other_words(note: str) -> bool:
     return not internal(note) and _OTHER_WORDS.match(note) is not None
 
 
+# "Highlight: Added waypoints." marks one of a release's most important changes: the launcher shows those first.
+_HIGHLIGHT = re.compile(r"highlight:\s*(?P<text>\S.*)", re.I)
+_NEARLY_HIGHLIGHT = re.compile(r"highlights?\s*(?:[:,;–—-]|$)", re.I)
+
+
+def highlighted(note: str) -> tuple[bool, str]:
+    """Whether a note carries the mark, and the note without it."""
+    match = _HIGHLIGHT.match(note)
+    return (True, match["text"]) if match else (False, note)
+
+
+def nearly_highlighted(note: str) -> bool:
+    return not highlighted(note)[0] and _NEARLY_HIGHLIGHT.match(note) is not None
+
+
 def is_bot(login: str | None) -> bool:
     return (login or "").endswith("[bot]")

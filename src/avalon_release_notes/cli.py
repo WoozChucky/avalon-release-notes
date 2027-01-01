@@ -8,7 +8,8 @@ from pathlib import Path
 from avalon_release_notes.entry import build_entry, render_text
 from avalon_release_notes.gamelinks import DEFAULT_API, api_lookup, links, malformed
 from avalon_release_notes.github import default_fetch, prs_in_range, resolve_sha
-from avalon_release_notes.notes import first_person, internal_in_other_words, is_bot, player_note
+from avalon_release_notes.notes import (
+    first_person, highlighted, internal, internal_in_other_words, is_bot, nearly_highlighted, player_note)
 
 HINT = (
     "The pull request description needs a line `Player note: <one sentence>`, written like a patch note: "
@@ -24,6 +25,14 @@ def _check_pr(args) -> int:
     if is_bot(args.author):
         return 0
     note = player_note(os.environ.get("PR_BODY"))
+    if note and nearly_highlighted(note):
+        print('::error title=Player note::The mark for an important change has exactly this form: '
+              '"Highlight: Added waypoints."')
+        return 1
+    highlight, note = highlighted(note) if note else (False, note)
+    if note and highlight and (internal(note) or internal_in_other_words(note)):
+        print('::error title=Player note::"Highlight:" is for changes players notice, not for internal work.')
+        return 1
     if note and first_person(note):
         print(f"::error title=Player note::Write the player note as a patch note, not in the first person. {HINT}")
         return 1
